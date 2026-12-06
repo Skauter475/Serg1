@@ -1,150 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activity Generator</title>
-    <!-- Підключаємо jQuery -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #333;
-        }
-
-        #task {
-            background: #ffffff;
-            padding: 35px 30px;
-            border-radius: 16px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-            width: 100%;
-            max-width: 420px;
-            text-align: center;
-        }
-
-        /* Стилі кнопки */
-        #toggle {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 14px 24px;
-            font-size: 16px;
-            font-weight: 600;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 100%;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        #toggle:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-        }
-
-        #toggle:disabled {
-            background: #cbd5e1;
-            color: #64748b;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
-        }
-
-        /* Блок результату */
-        #activity {
-            margin-top: 25px;
-            padding: 20px;
-            background: #f8fafc;
-            border-radius: 12px;
-            border-left: 5px solid #667eea;
-            text-align: left;
-            display: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-        }
-
-        #activity p {
-            margin-bottom: 10px;
-            font-size: 15px;
-            color: #4a5568;
-            line-height: 1.5;
-        }
-
-        #activity p:last-child {
-            margin-bottom: 0;
-        }
-
-        #activity strong {
-            color: #2d3748;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Знакомства</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div id="task">
-        <button id="toggle">Activity</button>
-        <div id="activity"></div>
-    </div>
+  <header class="header">
+    <div class="logo">💘 Match</div>
+    <nav class="nav">
+      <button class="nav-btn active" id="btn-discover">Анкеты</button>
+      <button class="nav-btn" id="btn-matches">Пары</button>
+      <button class="nav-btn" id="btn-profile">Профиль</button>
+    </nav>
+  </header>
 
-    <script>
-        let types = ["education", "social", "music"];
+  <main class="main">
 
-        // Набор запасных данных на случай, если сервер API упал
-        let fallbackData = [
-            { activity: "Learn how to code a simple website", price: 0.1, type: "education" },
-            { activity: "Have a game night with friends", price: 0.2, type: "social" },
-            { activity: "Listen to a new genre of music", price: 0.0, type: "music" },
-            { activity: "Read a chapter of a book", price: 0.0, type: "education" },
-            { activity: "Go for a 30-minute walk", price: 0.0, type: "social" }
-        ];
+    <!-- Экран с анкетами -->
+    <section class="screen" id="screen-discover">
+      <div class="card" id="card">
+        <img class="card-photo" id="card-photo" src="" alt="Фото">
+        <div class="card-info">
+          <h2 class="card-name"><span id="card-name">Имя</span>, <span id="card-age">00</span></h2>
+          <p class="card-city" id="card-city">Город</p>
+          <p class="card-bio" id="card-bio">О себе...</p>
+        </div>
+      </div>
 
-        $(document).ready(function () {
-            $('#activity').hide();
+      <div class="actions">
+        <button class="action-btn dislike" id="btn-dislike" title="Дизлайк">✕</button>
+        <button class="action-btn like" id="btn-like" title="Лайк">♥</button>
+      </div>
 
-            $('#toggle').click(function () {
-                const $button = $(this);
-                
-                // Блокуємо кнопку на час запиту
-                $button.prop('disabled', true).text('Завантаження...');
+      <p class="empty hidden" id="empty">Анкеты закончились 😔</p>
+    </section>
 
-                let randomType = types[Math.floor(Math.random() * types.length)];
+    <!-- Экран пар (заготовка) -->
+    <section class="screen hidden" id="screen-matches">
+      <h2>Ваши пары</h2>
+      <ul class="matches-list" id="matches-list"></ul>
+    </section>
 
-                $.ajax({
-                    url: `https://bored.api.lewagon.com/api/activity?type=${randomType}`,
-                    method: 'GET',
-                    success: function (result) {
-                        $('#activity').show().html(`
-                            <p><strong>Activity:</strong> ${result.activity}</p>
-                            <p><strong>Price:</strong> $${result.price}</p>
-                            <p><strong>Type:</strong> ${result.type}</p>
-                        `);
-                    },
-                    error: function () {
-                        // Если сервер не отвечает, берем случайную задачу из резервного списка
-                        let randomFallback = fallbackData[Math.floor(Math.random() * fallbackData.length)];
-                        $('#activity').show().html(`
-                            <p><strong>Activity:</strong> ${randomFallback.activity}</p>
-                            <p><strong>Price:</strong> $${randomFallback.price}</p>
-                            <p><strong>Type:</strong> ${randomFallback.type}</p>
-                        `);
-                    },
-                    complete: function () {
-                        // Розблоковуємо кнопку
-                        $button.prop('disabled', false).text('Again');
-                    }
-                });
-            });
-        });
-    </script>
+    <!-- Экран профиля (заготовка) -->
+    <section class="screen hidden" id="screen-profile">
+      <h2>Мой профиль</h2>
+      <p>Здесь будет форма профиля.</p>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
